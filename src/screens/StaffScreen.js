@@ -13,6 +13,13 @@ const education = [
   "Marisa — Currently studying through SATS & BTC",
 ];
 
+const leaderImages = {
+  'Deacon Board': require('../assets/images/staff-group.jpg'),
+  'Worship & Media': require('../assets/images/media-team.jpg'),
+  'Fellowship & Hospitality': require('../assets/images/fellowship.jpg'),
+  'Communion & Care': require('../assets/images/communion.jpg'),
+};
+
 const leaders = [
   {
     title: 'Deacon Board',
@@ -85,7 +92,7 @@ export default function StaffScreen({ navigation }) {
         {leaders.map((leader, i) => (
           <View key={i} style={styles.leaderCard}>
             <Image
-              source={require('../assets/images/staff-group.jpg')}
+              source={leaderImages[leader.title]}
               style={styles.leaderImage}
               resizeMode="cover"
             />

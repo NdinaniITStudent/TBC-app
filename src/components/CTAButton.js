@@ -12,7 +12,7 @@ export default function CTAButton({ title, icon, onPress, variant = 'primary', s
       activeOpacity={0.8}
     >
       {icon && (
-        <Ionicons name={icon} size={16} color={isPrimary ? colors.white : colors.primary} />
+        <Ionicons name={icon} size={16} color={isPrimary ? colors.white : colors.white} />
       )}
       <Text style={[styles.text, isPrimary ? styles.textPrimary : styles.textOutline]}>
         {title}
@@ -48,6 +48,6 @@ const styles = StyleSheet.create({
     color: colors.cream,
   },
   textOutline: {
-    color: colors.primary,
+    color: colors.white,
   },
 });

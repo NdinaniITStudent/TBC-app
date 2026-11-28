@@ -1,4 +1,5 @@
 import React from 'react';
+import { Platform } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,13 +14,13 @@ import ContactScreen from '../screens/ContactScreen';
 
 const Tab = createBottomTabNavigator();
 
-const tabConfig = {
-  Home: { icon: 'home', label: 'Home' },
-  About: { icon: 'information-circle', label: 'About' },
-  Ministries: { icon: 'people', label: 'Ministries' },
-  Services: { icon: 'calendar', label: 'Services' },
-  Staff: { icon: 'person', label: 'Staff' },
-  Contact: { icon: 'mail', label: 'Contact' },
+const tabIcons = {
+  Home: { active: 'home', inactive: 'home-outline' },
+  About: { active: 'information-circle', inactive: 'information-circle-outline' },
+  Ministries: { active: 'people', inactive: 'people-outline' },
+  Services: { active: 'calendar', inactive: 'calendar-outline' },
+  Staff: { active: 'person', inactive: 'person-outline' },
+  Contact: { active: 'mail', inactive: 'mail-outline' },
 };
 
 export default function AppNavigator() {
@@ -28,11 +29,11 @@ export default function AppNavigator() {
       <Tab.Navigator
         screenOptions={({ route }) => ({
           headerShown: false,
-          tabBarIcon: ({ focused, color, size }) => {
-            const config = tabConfig[route.name];
+          tabBarIcon: ({ focused, color }) => {
+            const icons = tabIcons[route.name];
             return (
               <Ionicons
-                name={focused ? config.icon : `${config.icon}-outline`}
+                name={focused ? icons.active : icons.inactive}
                 size={20}
                 color={color}
               />
@@ -45,8 +46,13 @@ export default function AppNavigator() {
             borderTopColor: colors.border,
             borderTopWidth: 1,
             paddingTop: 6,
-            paddingBottom: 6,
-            height: 60,
+            paddingBottom: Platform.OS === 'ios' ? 20 : 6,
+            height: Platform.OS === 'ios' ? 78 : 58,
+            elevation: 8,
+            shadowColor: colors.primary,
+            shadowOffset: { width: 0, height: -2 },
+            shadowOpacity: 0.06,
+            shadowRadius: 8,
           },
           tabBarLabelStyle: {
             fontFamily: 'Outfit_500Medium',

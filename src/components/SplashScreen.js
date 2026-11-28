@@ -6,11 +6,11 @@ import {
   Animated,
   Dimensions,
   Easing,
-  StatusBar,
 } from 'react-native';
 import { colors, spacing } from '../constants/theme';
 
 const { height } = Dimensions.get('window');
+const SPLASH_DURATION = 2600;
 
 export default function SplashScreen({ onFinish }) {
   const crossScale = useRef(new Animated.Value(0.6)).current;
@@ -18,33 +18,47 @@ export default function SplashScreen({ onFinish }) {
   const glowOpacity = useRef(new Animated.Value(0)).current;
   const textOpacity = useRef(new Animated.Value(0)).current;
   const textTranslate = useRef(new Animated.Value(20)).current;
-  const progressWidth = useRef(new Animated.Value(0)).current;
+  const containerOpacity = useRef(new Animated.Value(1)).current;
+  const finished = useRef(false);
 
   useEffect(() => {
-    StatusBar.setHidden(true);
+    const complete = () => {
+      if (finished.current) return;
+      finished.current = true;
+      Animated.timing(containerOpacity, {
+        toValue: 0,
+        duration: 350,
+        easing: Easing.in(Easing.quad),
+        useNativeDriver: true,
+      }).start(() => {
+        if (onFinish) onFinish();
+      });
+    };
 
-    Animated.sequence([
-      Animated.parallel([
-        Animated.timing(crossOpacity, {
-          toValue: 1,
-          duration: 700,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        }),
-        Animated.timing(crossScale, {
-          toValue: 1,
-          duration: 900,
-          easing: Easing.out(Easing.back(1.2)),
-          useNativeDriver: true,
-        }),
-        Animated.timing(glowOpacity, {
-          toValue: 1,
-          duration: 1200,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-      ]),
-      Animated.parallel([
+    // Fallback timer guarantees the splash always finishes,
+    // even if the animation is interrupted by a re-render.
+    const timer = setTimeout(complete, SPLASH_DURATION);
+
+    Animated.parallel([
+      Animated.timing(crossOpacity, {
+        toValue: 1,
+        duration: 700,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.timing(crossScale, {
+        toValue: 1,
+        duration: 900,
+        easing: Easing.out(Easing.back(1.2)),
+        useNativeDriver: true,
+      }),
+      Animated.timing(glowOpacity, {
+        toValue: 1,
+        duration: 1200,
+        easing: Easing.inOut(Easing.sin),
+        useNativeDriver: true,
+      }),
+      Animated.sequence([
         Animated.timing(textOpacity, {
           toValue: 1,
           duration: 600,
@@ -58,20 +72,13 @@ export default function SplashScreen({ onFinish }) {
           useNativeDriver: true,
         }),
       ]),
-      Animated.timing(progressWidth, {
-        toValue: 1,
-        duration: 1400,
-        easing: Easing.inOut(Easing.quad),
-        useNativeDriver: false,
-      }),
-    ]).start(() => {
-      StatusBar.setHidden(false);
-      if (onFinish) onFinish();
-    });
+    ]).start();
+
+    return () => clearTimeout(timer);
   }, []);
 
   return (
-    <View style={styles.container}>
+    <Animated.View style={[styles.container, { opacity: containerOpacity }]}>
       {/* Subtle decorative circles */}
       <View style={styles.circleTopRight} />
       <View style={styles.circleBottomLeft} />
@@ -110,30 +117,22 @@ export default function SplashScreen({ onFinish }) {
       </Animated.View>
 
       {/* Loading bar */}
-      <Animated.View
-        style={[
-          styles.loadingBar,
-          {
-            width: progressWidth.interpolate({
-              inputRange: [0, 1],
-              outputRange: ['0%', '28%'],
-            }),
-          },
-        ]}
-      />
+      <View style={styles.loadingTrack}>
+        <Animated.View style={styles.loadingBar} />
+      </View>
       <Text style={styles.loadingText}>Est. 1959</Text>
-    </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    ...StyleSheet.absoluteFillObject,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    position: 'relative',
     overflow: 'hidden',
+    zIndex: 100,
   },
   circleTopRight: {
     position: 'absolute',
@@ -216,11 +215,19 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 24,
   },
-  loadingBar: {
+  loadingTrack: {
+    width: 120,
     height: 3,
-    backgroundColor: colors.accent,
+    backgroundColor: 'rgba(255,255,255,0.1)',
     borderRadius: 2,
     marginTop: 56,
+    overflow: 'hidden',
+  },
+  loadingBar: {
+    height: 3,
+    width: '100%',
+    backgroundColor: colors.accent,
+    borderRadius: 2,
   },
   loadingText: {
     fontFamily: 'Outfit_400Regular',

@@ -14,10 +14,10 @@ const education = [
 ];
 
 const leaderImages = {
-  'Deacon Board': require('../assets/images/staff-group.jpg'),
-  'Worship & Media': require('../assets/images/media-team.jpg'),
-  'Fellowship & Hospitality': require('../assets/images/fellowship.jpg'),
-  'Communion & Care': require('../assets/images/communion.jpg'),
+  'Deacon Board': { source: require('../assets/images/staff-group.jpg'), resizeMode: 'cover' },
+  'Worship & Media': { source: require('../assets/images/media-team.jpg'), resizeMode: 'cover' },
+  'Fellowship & Hospitality': { source: require('../assets/images/fellowship.jpg'), resizeMode: 'cover' },
+  'Communion & Care': { source: require('../assets/images/communion.jpg'), resizeMode: 'cover' },
 };
 
 const leaders = [
@@ -92,9 +92,9 @@ export default function StaffScreen({ navigation }) {
         {leaders.map((leader, i) => (
           <View key={i} style={styles.leaderCard}>
             <Image
-              source={leaderImages[leader.title]}
+              source={leaderImages[leader.title].source}
               style={styles.leaderImage}
-              resizeMode="cover"
+              resizeMode={leaderImages[leader.title].resizeMode}
             />
             <View style={styles.leaderBody}>
               <Text style={styles.leaderTitle}>{leader.title}</Text>
@@ -210,6 +210,7 @@ const styles = StyleSheet.create({
   leaderImage: {
     height: 140,
     width: '100%',
+    backgroundColor: colors.warmWhite,
   },
   leaderBody: {
     padding: 20,

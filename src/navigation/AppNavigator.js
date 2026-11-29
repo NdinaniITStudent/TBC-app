@@ -1,8 +1,8 @@
 import React from 'react';
-import { Platform } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../constants/theme';
 
 import HomeScreen from '../screens/HomeScreen';
@@ -24,6 +24,8 @@ const tabIcons = {
 };
 
 export default function AppNavigator() {
+  const insets = useSafeAreaInsets();
+
   return (
     <NavigationContainer>
       <Tab.Navigator
@@ -46,8 +48,8 @@ export default function AppNavigator() {
             borderTopColor: colors.border,
             borderTopWidth: 1,
             paddingTop: 6,
-            paddingBottom: Platform.OS === 'ios' ? 20 : 6,
-            height: Platform.OS === 'ios' ? 78 : 58,
+            paddingBottom: insets.bottom > 0 ? insets.bottom : 6,
+            height: 58 + insets.bottom,
             elevation: 8,
             shadowColor: colors.primary,
             shadowOffset: { width: 0, height: -2 },

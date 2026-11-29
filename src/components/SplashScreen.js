@@ -10,7 +10,7 @@ import {
 import { colors, spacing } from '../constants/theme';
 
 const { height } = Dimensions.get('window');
-const SPLASH_DURATION = 2600;
+const SPLASH_DURATION = 3000;
 
 export default function SplashScreen({ onFinish }) {
   const crossScale = useRef(new Animated.Value(0.6)).current;
@@ -27,7 +27,7 @@ export default function SplashScreen({ onFinish }) {
       finished.current = true;
       Animated.timing(containerOpacity, {
         toValue: 0,
-        duration: 350,
+        duration: 300,
         easing: Easing.in(Easing.quad),
         useNativeDriver: true,
       }).start(() => {
@@ -42,7 +42,7 @@ export default function SplashScreen({ onFinish }) {
     Animated.parallel([
       Animated.timing(crossOpacity, {
         toValue: 1,
-        duration: 700,
+        duration: 500,
         easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }),
@@ -127,12 +127,11 @@ export default function SplashScreen({ onFinish }) {
 
 const styles = StyleSheet.create({
   container: {
-    ...StyleSheet.absoluteFillObject,
+    flex: 1,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-    zIndex: 100,
   },
   circleTopRight: {
     position: 'absolute',
